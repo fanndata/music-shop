@@ -131,5 +131,5 @@ window.toggleLogout = function (e) {
 window.logout = function () {
     localStorage.removeItem('currentUser');
     sessionStorage.removeItem('currentUser');
-    window.location.href = 'catalog.html';
+    window.location.href = 'index.html';
 };

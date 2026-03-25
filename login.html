@@ -10,11 +10,11 @@
     <div class="container">
         <a class="back-arrow" onclick="history.back()">←</a>
         <div class="header">
-            <div class="logo" onclick="location.href='catalog.html'">melody&sound</div>
+            <div class="logo" onclick="location.href='index.html'">melody&sound</div>
             <div class="header-right" id="headerRight"></div>
         </div>
         <div class="nav-row">
-            <a onclick="location.href='catalog.html'">КАТАЛОГ</a>
+            <a onclick="location.href='index.html'">КАТАЛОГ</a>
         </div>
         <div class="auth-container" id="authContainer"></div>
     </div>
@@ -75,7 +75,7 @@
                 currentUser = { email: user.email, name: user.name, address: user.address, city: user.city };
                 if (document.getElementById('rememberMe').checked) localStorage.setItem('currentUser', JSON.stringify(currentUser));
                 else sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
-                window.location.href = 'catalog.html';
+                window.location.href = 'index.html';
             } else alert('Неверный email или пароль. Тестовый: test@mail.ru / 123');
         };
 
@@ -90,7 +90,7 @@
             localStorage.setItem('users', JSON.stringify(users));
             currentUser = { email, name, address: '', city: '' };
             localStorage.setItem('currentUser', JSON.stringify(currentUser));
-            window.location.href = 'catalog.html';
+            window.location.href = 'index.html';
         };
 
         window.resetPassword = function() {
