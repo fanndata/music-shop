@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>melody&sound — каталог</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo" onclick="location.href='catalog.html'">melody&sound</div>
+            <div class="header-right" id="headerRight"></div>
+        </div>
+
+        <div class="nav-row">
+            <a onclick="location.href='catalog.html'">КАТАЛОГ</a>
+        </div>
+
+        <div class="hits-section">
+            <div class="section-title">ХИТЫ ПРОДАЖ</div>
+            <div class="carousel-container">
+                <div class="carousel-track" id="hitsCarousel"></div>
+            </div>
+        </div>
+
+        <div class="section-title">НОВИНКИ</div>
+        <div class="products-grid" id="newArrivalsGrid"></div>
+
+        <div class="section-title">ГИТАРЫ</div>
+        <div class="products-grid" id="guitarsGrid"></div>
+        <div class="section-title">СИНТЕЗАТОРЫ</div>
+        <div class="products-grid" id="synthsGrid"></div>
+        <div class="section-title">УСИЛИТЕЛИ</div>
+        <div class="products-grid" id="ampsGrid"></div>
+        <div class="section-title">МИКРОФОНЫ</div>
+        <div class="products-grid" id="micsGrid"></div>
+        <div class="section-title">БАРАБАНЫ</div>
+        <div class="products-grid" id="drumsGrid"></div>
+        <div class="section-title">СТУДИЯ</div>
+        <div class="products-grid" id="studioGrid"></div>
+        <div class="section-title">АКСЕССУАРЫ</div>
+        <div class="products-grid" id="accessoriesGrid"></div>
+
+        <div class="cookies-bar">
+            <div class="cookies-text">We use cookies to improve your experience. You can manage your preferences at any time.</div>
+            <div class="cookies-actions"><span>MANAGE</span><span>ACCEPT</span></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Заполнение карусели
+        const hitsTrack = document.getElementById('hitsCarousel');
+        products.hits.forEach(item => {
+            hitsTrack.innerHTML += `<div class="carousel-slide">${renderProductCard(item)}</div>`;
+        });
+        products.hits.forEach(item => {
+            hitsTrack.innerHTML += `<div class="carousel-slide">${renderProductCard(item)}</div>`;
+        });
+
+        // Заполнение всех категорий
+        document.getElementById('newArrivalsGrid').innerHTML = products.newArrivals.map(renderProductCard).join('');
+        document.getElementById('guitarsGrid').innerHTML = products.guitars.map(renderProductCard).join('');
+        document.getElementById('synthsGrid').innerHTML = products.synths.map(renderProductCard).join('');
+        document.getElementById('ampsGrid').innerHTML = products.amps.map(renderProductCard).join('');
+        document.getElementById('micsGrid').innerHTML = products.mics.map(renderProductCard).join('');
+        document.getElementById('drumsGrid').innerHTML = products.drums.map(renderProductCard).join('');
+        document.getElementById('studioGrid').innerHTML = products.studio.map(renderProductCard).join('');
+        document.getElementById('accessoriesGrid').innerHTML = products.accessories.map(renderProductCard).join('');
+
+        renderHeader();
+    </script>
+</body>
+</html>

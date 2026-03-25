@@ -1,0 +1,7 @@
+music_shop
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+node_modules/
+.vscode/

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>melody&sound — корзина</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <a class="back-arrow" onclick="history.back()">←</a>
+        <div class="header">
+            <div class="logo" onclick="location.href='catalog.html'">melody&sound</div>
+            <div class="header-right" id="headerRight"></div>
+        </div>
+        <div class="nav-row">
+            <a onclick="location.href='catalog.html'">КАТАЛОГ</a>
+        </div>
+
+        <div class="cart-header">
+            <button class="login-btn" id="cartLoginBtn" onclick="location.href='login.html'">ВХОД / РЕГИСТРАЦИЯ</button>
+        </div>
+
+        <div class="cart-grid">
+            <div class="left-col">
+                <div class="contact-section">
+                    <h2>КОНТАКТНАЯ ИНФОРМАЦИЯ</h2>
+                    <div class="email-field">
+                        <label>АДРЕС ЭЛ. ПОЧТЫ</label>
+                        <input type="email" id="checkoutEmail">
+                    </div>
+                    <div class="subscribe-check">
+                        <input type="checkbox" id="subscribe" checked>
+                        <label for="subscribe">ПОДПИСАТЬСЯ НА НОВОСТИ И УВЕДОМЛЕНИЯ</label>
+                    </div>
+                </div>
+                <div class="shipping-section">
+                    <h2>АДРЕС ДОСТАВКИ</h2>
+                    <div class="address-row">
+                        <input type="text" id="checkoutFirstName" placeholder="ИМЯ">
+                        <input type="text" id="checkoutLastName" placeholder="ФАМИЛИЯ">
+                    </div>
+                    <div class="address-full"><input type="text" id="checkoutAddress" placeholder="АДРЕС"></div>
+                    <div class="address-full"><input type="text" placeholder="НАЧНИТЕ ВВОДИТЬ АДРЕС..."></div>
+                    <div class="address-full">
+                        <input type="text" placeholder="КВАРТИРА, ОФИС, ЭТАЖ (НЕОБЯЗАТЕЛЬНО)">
+                        <div class="optional-note">КВАРТИРА, ОФИС, ЭТАЖ И Т.Д.</div>
+                    </div>
+                    <div class="city-country">
+                        <input type="text" id="checkoutCity" placeholder="ГОРОД">
+                        <input type="text" id="checkoutCountry" placeholder="СТРАНА" value="РОССИЯ">
+                    </div>
+                    <div class="state-zip">
+                        <input type="text" id="checkoutState" placeholder="ОБЛАСТЬ / РЕГИОН">
+                        <input type="text" id="checkoutZip" placeholder="ИНДЕКС">
+                    </div>
+                    <div class="phone-block">
+                        <select id="checkoutPhoneCode"><option>+7</option><option>+1</option><option>+44</option></select>
+                        <input type="tel" id="checkoutPhone" placeholder="123 456 7890">
+                    </div>
+                    <div class="auto-fill-hint"><span>автозаполнение включено ✓</span> | <span>сохранить адрес</span></div>
+                </div>
+            </div>
+
+            <div class="right-col">
+                <div class="order-summary">
+                    <div class="summary-title">СОСТАВ ЗАКАЗА</div>
+                    <div id="cartItemsContainer"></div>
+                    <div class="summary-line"><span>ПРОМЕЖУТОЧНЫЙ ИТОГ</span><span id="subtotal">0 ₽</span></div>
+                    <div class="summary-line"><span>ДОСТАВКА</span><span>РАССЧИТЫВАЕТСЯ</span></div>
+                    <div class="summary-line"><span>НАЛОГИ</span><span>0 ₽</span></div>
+                    <div class="summary-line total"><span>ИТОГО</span><span id="total">0 ₽</span></div>
+                    <button class="checkout-btn" onclick="checkout()">ОФОРМИТЬ ЗАКАЗ</button>
+                    <div class="shipping-note">ВВЕДИТЕ АДРЕС ДОСТАВКИ, ЧТОБЫ УВИДЕТЬ ДОСТУПНЫЕ СПОСОБЫ ДОСТАВКИ.</div>
+                </div>
+                <h2>СПОСОБ ОПЛАТЫ</h2>
+                <div class="payment-placeholder">[ ФОРМА ОПЛАТЫ — БАНКОВСКАЯ КАРТА ]</div>
+                <div id="orderHistorySection" style="margin-top: 60px;">
+                    <div class="history-section"><h2 class="summary-title">ИСТОРИЯ ЗАКАЗОВ</h2><div id="orderHistoryList"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+
+        function renderCart() {
+            const container = document.getElementById('cartItemsContainer');
+            if (cart.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:40px; color:#aaa;">КОРЗИНА ПУСТА</div>';
+                document.getElementById('subtotal').innerHTML = '0 ₽';
+                document.getElementById('total').innerHTML = '0 ₽';
+                return;
+            }
+            let html = '', subtotal = 0;
+            cart.forEach((item, idx) => {
+                subtotal += item.price * item.quantity;
+                html += `
+                    <div class="cart-item">
+                        <div class="product-thumb" style="background-image: url('${item.image || 'images/Рисунок1.jpg'}')"></div>
+                        <div class="item-details">
+                            <div class="item-code">${item.name}</div>
+                            <div class="item-price-qty">
+                                <span class="price">${item.price.toLocaleString('ru-RU')} ₽</span>
+                                <div class="qty-control">
+                                    <button onclick="changeQty(${idx}, -1)">−</button>
+                                    <span>${item.quantity}</span>
+                                    <button onclick="changeQty(${idx}, 1)">+</button>
+                                </div>
+                            </div>
+                            <button class="remove-btn" onclick="removeItem(${idx})">УДАЛИТЬ</button>
+                        </div>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            document.getElementById('subtotal').innerHTML = `${subtotal.toLocaleString('ru-RU')} ₽`;
+            document.getElementById('total').innerHTML = `${subtotal.toLocaleString('ru-RU')} ₽`;
+        }
+
+        function changeQty(idx, delta) {
+            cart[idx].quantity += delta;
+            if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+            renderHeader();
+        }
+
+        function removeItem(idx) {
+            cart.splice(idx, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderCart();
+            renderHeader();
+        }
+
+        function renderOrderHistory() {
+            const container = document.getElementById('orderHistoryList');
+            const userOrders = orders.filter(o => o.userEmail === (currentUser?.email || ''));
+            if (userOrders.length === 0) {
+                container.innerHTML = '<div style="text-align:center; padding:20px; color:#aaa;">ИСТОРИЯ ЗАКАЗОВ ПУСТА</div>';
+                return;
+            }
+            let html = '';
+            userOrders.reverse().forEach(order => {
+                html += `<div class="history-item"><span class="history-date">${order.date}</span><span class="history-total">${order.total.toLocaleString('ru-RU')} ₽</span><span class="history-status">ОПЛАЧЕН</span></div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        window.checkout = function() {
+            if (!currentUser) { alert('Войдите в аккаунт'); return; }
+            if (cart.length === 0) { alert('Корзина пуста'); return; }
+            const total = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+            orders.push({ id: Date.now(), userEmail: currentUser.email, date: new Date().toLocaleDateString('ru-RU'), items: [...cart], total, status: 'ОПЛАЧЕН' });
+            localStorage.setItem('orders', JSON.stringify(orders));
+            cart = [];
+            localStorage.setItem('cart', JSON.stringify(cart));
+            alert('Заказ оформлен!');
+            renderCart();
+            renderHeader();
+            renderOrderHistory();
+        };
+
+        function loadUserData() {
+            if (currentUser) {
+                document.getElementById('checkoutEmail').value = currentUser.email || '';
+                const nameParts = (currentUser.name || '').split(' ');
+                document.getElementById('checkoutFirstName').value = nameParts[0] || '';
+                document.getElementById('checkoutLastName').value = nameParts[1] || '';
+                document.getElementById('checkoutAddress').value = currentUser.address || '';
+                document.getElementById('checkoutCity').value = currentUser.city || '';
+            }
+        }
+
+        const loginBtn = document.getElementById('cartLoginBtn');
+        if (currentUser) {
+            loginBtn.style.display = 'none';
+            loadUserData();
+        } else {
+            loginBtn.style.display = 'block';
+        }
+
+        renderHeader();
+        renderCart();
+        renderOrderHistory();
+    </script>
+</body>
+</html>

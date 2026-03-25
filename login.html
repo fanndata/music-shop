@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>melody&sound — вход</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <a class="back-arrow" onclick="history.back()">←</a>
+        <div class="header">
+            <div class="logo" onclick="location.href='catalog.html'">melody&sound</div>
+            <div class="header-right" id="headerRight"></div>
+        </div>
+        <div class="nav-row">
+            <a onclick="location.href='catalog.html'">КАТАЛОГ</a>
+        </div>
+        <div class="auth-container" id="authContainer"></div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+
+        if (users.length === 0) {
+            users.push({ name: 'Тестовый', email: 'test@mail.ru', password: '123', address: 'ул. Ленина, 1', city: 'Москва' });
+            users.push({ name: 'Иван', email: 'ivan@mail.ru', password: '12345', address: 'ул. Пушкина, 10', city: 'СПб' });
+            localStorage.setItem('users', JSON.stringify(users));
+        }
+
+        function showLoginForm() {
+            document.getElementById('authContainer').innerHTML = `
+                <h1 class="auth-title">ВХОД</h1>
+                <div class="form-group"><label>ЭЛЕКТРОННАЯ ПОЧТА</label><input type="email" id="loginEmail" placeholder="hello@melody.shop"></div>
+                <div class="form-group"><label>ПАРОЛЬ</label><input type="password" id="loginPassword" placeholder="•••••••••••"></div>
+                <div class="checkbox-row"><label><input type="checkbox" id="rememberMe"> ЗАПОМНИТЬ МЕНЯ</label><a href="#" class="forgot-link" onclick="showForgotForm()">ЗАБЫЛИ ПАРОЛЬ?</a></div>
+                <button class="auth-btn" onclick="login()">ВОЙТИ</button>
+                <a href="#" class="switch-link" onclick="showRegisterForm()">СОЗДАТЬ НОВЫЙ АККАУНТ</a>
+                <div class="divider">или</div>
+                <div class="social-buttons"><button class="social-btn">GOOGLE</button><button class="social-btn">APPLE</button></div>
+            `;
+        }
+
+        function showRegisterForm() {
+            document.getElementById('authContainer').innerHTML = `
+                <h1 class="auth-title">РЕГИСТРАЦИЯ</h1>
+                <div class="form-group"><label>ИМЯ</label><input type="text" id="regName" placeholder="ИВАН"></div>
+                <div class="form-group"><label>ЭЛЕКТРОННАЯ ПОЧТА</label><input type="email" id="regEmail" placeholder="hello@melody.shop"></div>
+                <div class="form-group"><label>ПАРОЛЬ</label><input type="password" id="regPassword" placeholder="•••••••••••"></div>
+                <div class="checkbox-row"><label><input type="checkbox" id="agreeTerms"> Я ПРИНИМАЮ УСЛОВИЯ</label></div>
+                <button class="auth-btn" onclick="register()">ЗАРЕГИСТРИРОВАТЬСЯ</button>
+                <a href="#" class="switch-link" onclick="showLoginForm()">УЖЕ ЕСТЬ АККАУНТ? ВОЙТИ</a>
+                <div class="divider">или</div>
+                <div class="social-buttons"><button class="social-btn">GOOGLE</button><button class="social-btn">APPLE</button></div>
+            `;
+        }
+
+        function showForgotForm() {
+            document.getElementById('authContainer').innerHTML = `
+                <h1 class="auth-title">ВОССТАНОВЛЕНИЕ</h1>
+                <div class="form-group"><label>ЭЛЕКТРОННАЯ ПОЧТА</label><input type="email" id="forgotEmail" placeholder="hello@melody.shop"></div>
+                <button class="auth-btn" onclick="resetPassword()">ОТПРАВИТЬ</button>
+                <a href="#" class="switch-link" onclick="showLoginForm()">ВСПОМНИЛИ? ВОЙТИ</a>
+                <div class="divider">или</div>
+                <div class="social-buttons"><button class="social-btn">GOOGLE</button><button class="social-btn">APPLE</button></div>
+            `;
+        }
+
+        window.login = function() {
+            const email = document.getElementById('loginEmail').value;
+            const pwd = document.getElementById('loginPassword').value;
+            const user = users.find(u => u.email === email && u.password === pwd);
+            if (user) {
+                currentUser = { email: user.email, name: user.name, address: user.address, city: user.city };
+                if (document.getElementById('rememberMe').checked) localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                else sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                window.location.href = 'catalog.html';
+            } else alert('Неверный email или пароль. Тестовый: test@mail.ru / 123');
+        };
+
+        window.register = function() {
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const pwd = document.getElementById('regPassword').value;
+            if (!name || !email || !pwd) { alert('Заполните все поля'); return; }
+            if (!document.getElementById('agreeTerms').checked) { alert('Примите условия'); return; }
+            if (users.find(u => u.email === email)) { alert('Пользователь уже существует'); return; }
+            users.push({ name, email, password: pwd, address: '', city: '' });
+            localStorage.setItem('users', JSON.stringify(users));
+            currentUser = { email, name, address: '', city: '' };
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            window.location.href = 'catalog.html';
+        };
+
+        window.resetPassword = function() {
+            alert('Инструкция отправлена на ' + document.getElementById('forgotEmail').value);
+            showLoginForm();
+        };
+
+        showLoginForm();
+        renderHeader();
+    </script>
+</body>
+</html>

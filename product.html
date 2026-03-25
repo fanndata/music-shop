@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>melody&sound — товар</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <a class="back-arrow" onclick="history.back()">←</a>
+        <div class="header">
+            <div class="logo" onclick="location.href='catalog.html'">melody&sound</div>
+            <div class="header-right" id="headerRight"></div>
+        </div>
+        <div class="nav-row">
+            <a onclick="location.href='catalog.html'">КАТАЛОГ</a>
+        </div>
+
+        <div class="product-page">
+            <div class="carousel-container-small">
+                <div class="carousel-track-small" id="carouselTrack"></div>
+                <div class="carousel-dots" id="carouselDots"></div>
+            </div>
+            <h1 class="product-title" id="productTitle">FENDER STRATOCASTER</h1>
+            <div class="product-price-page" id="productPrice">89 000 ₽</div>
+            <button class="add-to-cart-btn" onclick="addToCart()">В КОРЗИНУ</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const productName = urlParams.get('product') || 'FENDER STRATOCASTER';
+        const productPrice = parseInt(urlParams.get('price')) || 89000;
+        const productImage = urlParams.get('image') || 'images/Рисунок1.jpg';
+
+        document.getElementById('productTitle').innerText = productName;
+        document.getElementById('productPrice').innerText = productPrice.toLocaleString('ru-RU') + ' ₽';
+
+        const track = document.getElementById('carouselTrack');
+        const dots = document.getElementById('carouselDots');
+        const slide = document.createElement('div');
+        slide.className = 'carousel-slide-small';
+        slide.innerHTML = `<div class="product-image-small" style="background-image: url('${productImage}')"></div>`;
+        track.appendChild(slide);
+        const dot = document.createElement('span');
+        dot.className = 'dot active';
+        dots.appendChild(dot);
+
+        function addToCart() {
+            const existing = cart.find(i => i.name === productName);
+            if (existing) existing.quantity++;
+            else cart.push({ id: Date.now(), name: productName, price: productPrice, quantity: 1, image: productImage });
+            localStorage.setItem('cart', JSON.stringify(cart));
+            renderHeader();
+        }
+
+        renderHeader();
+    </script>
+</body>
+</html>
